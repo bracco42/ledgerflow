@@ -1,3 +1,4 @@
+
 package com.bracco.ledgerflow.account;
 
 import com.bracco.ledgerflow.account.dto.AccountResponse;
@@ -16,13 +17,9 @@ import java.util.UUID;
 public class AccountController {
 
     private final AccountService accountService;
-    private final AccountRepository accountRepository;
 
-    public AccountController(
-            AccountService accountService,
-            AccountRepository accountRepository) {
+    public AccountController(AccountService accountService) {
         this.accountService = accountService;
-        this.accountRepository = accountRepository;
     }
 
     @PostMapping
@@ -42,8 +39,7 @@ public class AccountController {
     @GetMapping("/{id}")
     public AccountResponse getAccount(@PathVariable UUID id) {
 
-        Account account = accountRepository.findById(id)
-                .orElseThrow(() -> new AccountNotFoundException(id));
+        Account account = accountService.getAccountById(id);
 
         return AccountResponse.from(account);
     }
@@ -51,7 +47,7 @@ public class AccountController {
     @GetMapping
     public List<AccountResponse> getAllAccounts() {
 
-        return accountRepository.findAll()
+        return accountService.getAllAccounts()
                 .stream()
                 .map(AccountResponse::from)
                 .toList();

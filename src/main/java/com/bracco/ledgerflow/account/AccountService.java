@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 public class AccountService {
@@ -36,5 +38,16 @@ public class AccountService {
                 initialBalance);
 
         return accountRepository.save(account);
+    }
+
+    @Transactional(readOnly = true)
+    public Account getAccountById(UUID id) {
+        return accountRepository.findById(id)
+                .orElseThrow(() -> new AccountNotFoundException(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Account> getAllAccounts() {
+        return accountRepository.findAll();
     }
 }
