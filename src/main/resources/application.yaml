@@ -1,13 +1,14 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
     name: ledgerflow
-
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/ledgerflow}
     username: ${DB_USERNAME:ledgerflow}
     password: ${DB_PASSWORD:ledgerflow_dev}
     driver-class-name: org.postgresql.Driver
-
   jpa:
     hibernate:
       ddl-auto: update
