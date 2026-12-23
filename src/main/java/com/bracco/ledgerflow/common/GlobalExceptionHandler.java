@@ -1,18 +1,19 @@
 package com.bracco.ledgerflow.common;
 
-import com.bracco.ledgerflow.account.AccountAlreadyExistsException;
-import com.bracco.ledgerflow.account.AccountNotFoundException;
-
-import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 
-import java.time.Instant;
+import com.bracco.ledgerflow.account.AccountAlreadyExistsException;
+import com.bracco.ledgerflow.account.AccountNotFoundException;
+import com.bracco.ledgerflow.transfer.InsufficientFundsException;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -48,6 +49,18 @@ public class GlobalExceptionHandler {
 
         return buildError(
                 HttpStatus.BAD_REQUEST,
+                exception.getMessage(),
+                request.getRequestURI()
+        );
+    }
+
+    @ExceptionHandler(InsufficientFundsException.class)
+    public ResponseEntity<ApiError> handleInsufficientFunds(
+            InsufficientFundsException exception,
+            HttpServletRequest request) {
+
+        return buildError(
+                HttpStatus.UNPROCESSABLE_ENTITY,
                 exception.getMessage(),
                 request.getRequestURI()
         );
