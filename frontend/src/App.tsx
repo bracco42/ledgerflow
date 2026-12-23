@@ -22,6 +22,8 @@ type Account = {
   createdAt: string
 }
 
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? ''
+
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2,
@@ -40,7 +42,7 @@ function App() {
         setLoadingAccounts(true)
         setAccountsError(null)
 
-        const response = await fetch('/api/accounts')
+        const response = await fetch(`${API_BASE_URL}/api/accounts`)
 
         if (!response.ok) {
           throw new Error(`Failed to load accounts: HTTP ${response.status}`)
