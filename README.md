@@ -2,119 +2,126 @@
 
 **A financial transaction processing platform built with Java, Spring Boot, React, and PostgreSQL.**
 
-LedgerFlow is a personal software engineering project focused on financial systems, transaction processing, ledger consistency, distributed architectures, and observability.
+LedgerFlow is a personal software engineering project focused on financial systems, account management, transaction processing, data consistency, concurrency control, and reliable backend architecture.
 
-The goal is to progressively build a simulated financial platform using engineering practices and technologies commonly found in fintech and banking environments.
+The project progressively implements concepts and engineering practices commonly found in fintech and banking environments.
 
 > **Disclaimer:** LedgerFlow is an educational project. It does not process real payments or manage real financial assets.
 
+## Live Demo
+
+- **Frontend:** https://ledgerflow.bracco42.workers.dev/
+- **Backend API:** https://ledgerflow-x1x4.onrender.com/
+- **Repository:** https://github.com/bracco42/ledgerflow
+
 ## Project Status
 
-**Currently implemented**
+### Implemented
+
 - Spring Boot REST API.
 - Account creation and retrieval.
 - PostgreSQL database integration.
+- UUID v7 account and transfer identifiers.
 - Input validation and centralized exception handling.
-- Docker-based backend packaging.
-- Public backend deployment on Render.
+- Atomic internal account transfers.
+- Database transaction management.
+- Pessimistic locking for concurrent transfers.
+- Insufficient funds validation.
+- Integration tests with Testcontainers.
 - React and TypeScript frontend.
-- Dashboard consuming account data from the backend.
-- Cloudflare Workers deployment.
-- CORS configuration for frontend/backend communication.
+- Dashboard displaying account information from the backend.
+- Account creation interface.
+- Internal transfers interface.
+- Automatic account balance refresh after successful transfers.
+- Backend deployment on Render.
+- Frontend deployment on Cloudflare Workers.
 
-**In development / planned**
-- Transaction API.
-- Debit and credit operations.
-- Internal account transfers.
-- Double-entry ledger.
-- Transaction history and balance tracking.
-- Idempotency and concurrency control.
-- Kafka-based asynchronous processing.
-- Retry mechanism and Dead Letter Queue (DLQ).
+### Planned
+
+- Double-entry bookkeeping and immutable ledger entries.
+- Transaction history.
+- Idempotency keys.
+- Apache Kafka integration.
 - Transactional Outbox Pattern.
+- Retry mechanisms and Dead Letter Queues.
 - OpenTelemetry instrumentation.
 - Distributed tracing, metrics, and centralized observability.
+- CI/CD pipeline and load testing.
 
 ## Architecture
 
-The project is evolving incrementally, starting with a modular backend and progressively introducing asynchronous processing and distributed components.
-
-### Current architecture
+### Current Architecture
 
 ```text
-                  ┌──────────────────────┐
-                  │      React UI        │
-                  │   TypeScript / Vite  │
-                  └──────────┬───────────┘
-                             │
-                             │ HTTPS / REST
-                             ▼
-                  ┌──────────────────────┐
-                  │    Spring Boot API   │
-                  │       Java 25        │
-                  └──────────┬───────────┘
-                             │
-                             │ Spring Data JPA
-                             ▼
-                  ┌──────────────────────┐
-                  │     PostgreSQL       │
-                  │       Neon           │
-                  └──────────────────────┘
+             React + TypeScript
+                 Vite / UI
+                     |
+                     | HTTPS / REST
+                     |
+                     v
+              Spring Boot API
+                  Java 25
+                     |
+             Spring Data JPA
+                     |
+                     v
+                PostgreSQL
+                   Neon
 ```
 
-### Target architecture
+The backend handles account management and internal transfers, while the frontend consumes the REST API.
+
+### Transfer Processing Flow
 
 ```text
-                  ┌──────────────────────┐
-                  │      React UI        │
-                  └──────────┬───────────┘
-                             │
-                             ▼
-                  ┌──────────────────────┐
-                  │     Payment API      │
-                  │  Spring Boot / REST  │
-                  └──────────┬───────────┘
-                             │
-                             ▼
-                  ┌──────────────────────┐
-                  │   PostgreSQL         │
-                  │  Transaction +       │
-                  │  Transactional       │
-                  │  Outbox              │
-                  └──────────┬───────────┘
-                             │
-                             ▼
-                  ┌──────────────────────┐
-                  │        Kafka         │
-                  │   Event Streaming    │
-                  └──────────┬───────────┘
-                             │
-               ┌─────────────┼─────────────┐
-               ▼             ▼             ▼
-        ┌────────────┐ ┌────────────┐ ┌────────────┐
-        │ Transaction│ │   Ledger   │ │Notification│
-        │  Processor │ │  Service   │ │  Service   │
-        └────────────┘ └────────────┘ └────────────┘
-
-                  Observability Layer
-             OpenTelemetry / Jaeger /
-                 Prometheus / Grafana
+        User initiates transfer
+                  |
+                  v
+          Transfer REST API
+                  |
+                  v
+          Transfer Service
+                  |
+          Validate request
+                  |
+                  v
+       Lock accounts in stable
+            UUID order
+                  |
+                  v
+        Check available balance
+                  |
+                  v
+        Debit source account
+                  |
+                  v
+       Credit destination account
+                  |
+                  v
+         Persist transfer record
+                  |
+                  v
+        Commit database transaction
 ```
 
-*The target architecture represents planned evolution, not the current implementation.*
+The transfer operation runs inside a database transaction. Account locking and transactional consistency help prevent concurrent operations from producing inconsistent balances.
+
+*This is the current synchronous implementation. Asynchronous event processing is part of the planned architecture.*
 
 ## Technology Stack
 
 ### Backend
+
 - Java 25
 - Spring Boot 4
 - Spring Web
 - Spring Data JPA
 - Hibernate
-- Maven
 - Bean Validation
+- Maven
 
 ### Frontend
+
 - React
 - TypeScript
 - Vite
@@ -122,10 +129,19 @@ The project is evolving incrementally, starting with a modular backend and progr
 - Lucide React
 
 ### Database
+
 - PostgreSQL
 - Neon
 
+### Testing
+
+- JUnit
+- Spring Boot Test
+- Testcontainers
+- PostgreSQL container for integration testing
+
 ### Infrastructure and Deployment
+
 - Docker
 - Docker Compose
 - Render — backend hosting
@@ -133,26 +149,23 @@ The project is evolving incrementally, starting with a modular backend and progr
 - GitHub — source code and version control
 
 ### Planned Technologies
-- Apache Kafka — asynchronous event processing.
-- OpenTelemetry — instrumentation and telemetry collection.
-- Jaeger — distributed tracing.
-- Prometheus — metrics collection.
-- Grafana — monitoring and dashboards.
-- JUnit and Mockito — automated testing.
-- Testcontainers — integration testing with real infrastructure.
+
+- Apache Kafka
+- OpenTelemetry
+- Jaeger
+- Prometheus
+- Grafana
 
 ## Implemented Features
 
-### Account Management API
+### 1. Account Management
 
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/accounts` | Create an account |
 | GET | `/api/accounts` | Retrieve all accounts |
-| GET | `/api/accounts/{id}` | Retrieve an account by ID |
-| GET | `/actuator/health` | Application health status |
 
-### Account Creation
+Account creation supports an initial balance for demonstration and account initialization purposes.
 
 Example request:
 
@@ -164,52 +177,100 @@ Example request:
 }
 ```
 
-The API currently supports:
+Features:
+
 - Unique account numbers.
-- UUID-based account identifiers.
-- Balance validation.
+- UUID v7 identifiers.
+- Initial balance validation.
 - Request validation.
 - Centralized exception handling.
-- HTTP 409 for duplicate account numbers.
-- HTTP 404 for accounts not found.
-- HTTP 400 for invalid requests.
+
+### 2. Internal Account Transfers
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/transfers` | Transfer funds between accounts |
+
+Example request:
+
+```json
+{
+  "sourceAccountId": "SOURCE-ACCOUNT-UUID",
+  "destinationAccountId": "DESTINATION-ACCOUNT-UUID",
+  "amount": 150.00
+}
+```
+
+The endpoint returns the created transfer, including its identifier, source account, destination account, amount, and creation timestamp.
+
+Implemented business rules:
+
+- Source and destination accounts must exist.
+- Source and destination accounts must be different.
+- Transfer amounts must be positive.
+- Amounts support a maximum of two decimal places.
+- Transfers are rejected when the source account has insufficient funds.
+- Source and destination account updates are performed atomically.
+- Account locking is performed in a stable UUID order to reduce deadlock risk.
+- Transfer persistence and balance updates share the same database transaction.
+
+Insufficient funds return HTTP 422.
+
+Other errors are handled through centralized exception handling, including invalid requests and accounts not found.
+
+### 3. Frontend
+
+The React application currently provides:
+
+- Financial dashboard.
+- Account listing.
+- Account creation.
+- Internal account transfers.
+- Account balance visualization.
+- API integration with the Spring Boot backend.
+
+The dashboard uses actual backend account data. Transaction history and other unfinished features are not represented as real financial data.
 
 ## Roadmap
 
 ### Phase 1 — Account Management API
+
 - [x] Spring Boot application.
 - [x] Account entity and repository.
 - [x] Account creation endpoint.
-- [x] Account retrieval endpoints.
+- [x] Account retrieval endpoint.
 - [x] Input validation.
 - [x] Centralized exception handling.
 - [x] PostgreSQL integration.
 - [x] Docker configuration.
 - [x] Backend deployment.
 - [x] Frontend deployment.
-- [x] Frontend/backend API integration configuration.
 
 ### Phase 2 — Transaction Processing
-- [ ] Transaction entity and persistence.
-- [ ] Create transaction endpoint.
-- [ ] Debit and credit operations.
-- [ ] Internal account transfers.
-- [ ] Transaction status management.
+
+- [x] Transfer entity and persistence.
+- [x] Internal account transfer endpoint.
+- [x] Debit and credit operations.
+- [x] Database transaction management.
+- [x] Atomic transfer operations.
+- [x] Concurrency control.
+- [x] Insufficient funds validation.
+- [x] Integration tests.
+
 - [ ] Transaction history.
 - [ ] Idempotency keys.
-- [ ] Database transaction management.
-- [ ] Concurrency control.
-- [ ] Automated integration tests.
+- [ ] Transaction status management.
 
 ### Phase 3 — Ledger and Financial Consistency
+
 - [ ] Double-entry bookkeeping.
-- [ ] Debit and credit entries.
+- [ ] Debit and credit ledger entries.
 - [ ] Immutable ledger records.
 - [ ] Balance reconciliation.
-- [ ] Atomic transfer operations.
 - [ ] Financial consistency tests.
 
 ### Phase 4 — Asynchronous Processing
+
 - [ ] Apache Kafka integration.
 - [ ] Event-driven transaction processing.
 - [ ] Kafka producers and consumers.
@@ -219,6 +280,7 @@ The API currently supports:
 - [ ] Consumer idempotency.
 
 ### Phase 5 — Observability
+
 - [ ] OpenTelemetry integration.
 - [ ] Distributed tracing.
 - [ ] Metrics instrumentation.
@@ -228,9 +290,9 @@ The API currently supports:
 - [ ] Grafana dashboards.
 
 ### Phase 6 — Quality and Reliability
-- [ ] Unit testing.
-- [ ] Integration testing.
-- [ ] Testcontainers.
+
+- [ ] Expanded unit test coverage.
+- [x] Integration testing with Testcontainers.
 - [ ] Load testing.
 - [ ] API documentation with OpenAPI/Swagger.
 - [ ] CI/CD pipeline.
@@ -261,12 +323,14 @@ export DB_USERNAME="ledgerflow"
 export DB_PASSWORD="your_local_password"
 ```
 
-Do not commit credentials or `.env` files.
+Use the credentials configured for your local PostgreSQL instance.
+
+Never commit credentials or `.env` files.
 
 ### 3. Start PostgreSQL
 
 ```bash
-docker compose up -d
+docker compose up -d postgres
 ```
 
 ### 4. Start the backend
@@ -297,11 +361,17 @@ Frontend default address:
 http://localhost:5173
 ```
 
+The frontend uses `VITE_API_URL` to configure the backend API address.
+
+**Note:** The current CORS configuration allows the deployed frontend origin. For browser-based local testing, the local frontend origin must be explicitly allowed in the appropriate development configuration.
+
 ### 6. Run backend tests
 
 ```bash
 ./mvnw clean test
 ```
+
+Docker must be available for Testcontainers integration tests.
 
 ### 7. Build the frontend
 
@@ -319,27 +389,18 @@ npm run build
 | Database | Neon PostgreSQL |
 | Source Code | GitHub |
 
-Public frontend:
-
-https://ledgerflow.bracco42.workers.dev/
-
-Backend API:
-
-https://ledgerflow-x1x4.onrender.com/
-
 ## Engineering Principles
 
-The project is designed around important financial software engineering principles:
+LedgerFlow is designed around the following software engineering principles:
 
 - Data consistency and integrity.
-- Idempotent operations.
 - Atomic database transactions.
-- Reliable event processing.
+- Concurrency control.
 - Separation of concerns.
 - Clear API contracts.
-- Centralized error handling.
-- Automated testing.
-- Observability and troubleshooting.
+- Centralized exception handling.
+- Automated integration testing.
+- Reliable transaction processing.
 - Incremental architectural evolution.
 
 ## Author
@@ -348,10 +409,9 @@ The project is designed around important financial software engineering principl
 
 Software Engineer | Senior Systems Analyst
 
-[LinkedIn](https://www.linkedin.com/in/bernard-diniz-bracco/)
-
-[GitHub](https://github.com/bracco42)
+- [LinkedIn](https://www.linkedin.com/in/bernard-diniz-bracco/)
+- [GitHub](https://github.com/bracco42)
 
 ---
 
-*LedgerFlow is an ongoing personal project for learning, experimentation, and demonstrating software engineering practices in financial systems.*
+*LedgerFlow is an ongoing personal project focused on learning, experimentation, and demonstrating software engineering practices in financial systems.*
