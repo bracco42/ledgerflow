@@ -1,15 +1,19 @@
+
 package com.bracco.ledgerflow.transfer;
-
-import com.bracco.ledgerflow.account.Account;
-import com.bracco.ledgerflow.account.AccountNotFoundException;
-import com.bracco.ledgerflow.account.AccountRepository;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.UUID;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.bracco.ledgerflow.account.Account;
+import com.bracco.ledgerflow.account.AccountNotFoundException;
+import com.bracco.ledgerflow.account.AccountRepository;
+import com.bracco.ledgerflow.transfer.dto.TransferResponse;
 
 @Service
 public class TransferService {
@@ -84,5 +88,12 @@ public class TransferService {
         );
 
         return transferRepository.save(transfer);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TransferResponse> getTransfers(Pageable pageable) {
+        return transferRepository
+                .findAllByOrderByCreatedAtDesc(pageable)
+                .map(TransferResponse::from);
     }
 }
